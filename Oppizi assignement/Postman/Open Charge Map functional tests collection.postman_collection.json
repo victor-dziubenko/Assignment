@@ -1,0 +1,211 @@
+{
+  "info": {
+    "_postman_id": "f2d0debd-87c5-4890-bfb4-7f069c82548f",
+    "name": "Open Charge Map functional tests collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "15248676"
+  },
+  "item": [
+    {
+      "name": "GET Reference Data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();",
+              "",
+              "const idMap = Object.fromEntries(response.Countries.map(x => [x.ISOCode, x.ID])",
+              ")",
+              "",
+              "pm.collectionVariables.set(\"coutryCodesMap\", JSON.stringify(idMap))",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 1000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});",
+              "",
+              "pm.test(\"Response body is valid JSON\", function () {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referencedata",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referencedata"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Points of Interest",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();",
+              "const requestedDistance = parseFloat(pm.variables.get(\"distance\"));",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 1000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"Response contains at least one POI\", function () {",
+              "    pm.expect(response.length).to.be.at.least(1);",
+              "});",
+              "",
+              "pm.test(\"Response array contains less than or equal to requested number of POIs\", () => {",
+              "    pm.expect(response.length).to.be.at.most(parseInt(pm.variables.get(\"maxResults\")));",
+              "})",
+              "",
+              "pm.test(\"Each poi contains expected Address Info properties\", function() {",
+              "    response.forEach((poi) => {",
+              "        const address = poi.AddressInfo;",
+              "        ",
+              "        pm.expect(address, \"AddressInfo should be an object\").to.be.an(\"object\");",
+              "        pm.expect(address.Latitude, \"Latitude should be a number\").to.be.a(\"number\");",
+              "        pm.expect(address.Latitude, \"Latitude should be within expected boundaries\").to.be.within(-90, 90);",
+              "        pm.expect(address.Longitude, \"Longitude should be a number\").to.be.a(\"number\");",
+              "        pm.expect(address.Longitude, \"Longitude should be within expected boundaries\").to.be.within(-180, 180);",
+              "        pm.expect(address.Distance, \"Distance should be a number\").to.be.a(\"number\");",
+              "        pm.expect(address.Distance, \"Distance should be within expected boundaries\").to.be.below(requestedDistance);",
+              "        pm.expect(address.CountryID).to.be.a(\"number\");",
+              "    })",
+              "});",
+              "",
+              "//Skipped for now. Needs a list of most common cities coordinates to test if response contains expected countryID",
+              "pm.test.skip(\"Country code equals to expected value\", function () {",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "/*",
+              "Coordinates should be selected within one of expected cities as per business logic",
+              "For example, we need to have a list of coordinates for major cities and select one randomly",
+              "Then we could test Country Code from the response against expected city",
+              "*/",
+              "pm.variables.set(\"localLatitude\", \"-33.9258\")",
+              "pm.variables.set(\"localLongitude\", \"18.4232\")",
+              "",
+              "//Can resolve into random number within boundaries",
+              "pm.variables.set(\"distance\", \"30\") ",
+              "",
+              "//Should either be hardcoded, or resolved into one of expected by business logic values",
+              "pm.variables.set(\"maxResults\", \"100\") "
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/poi?output=json&latitude={{localLatitude}}&longitude={{localLongitude}}&distance={{distance}}&maxresults={{maxResults}}&compact=true&verbose=false&includecomments=true",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "poi"
+          ],
+          "query": [
+            {
+              "key": "output",
+              "value": "json"
+            },
+            {
+              "key": "latitude",
+              "value": "{{localLatitude}}",
+              "description": "local coordinates"
+            },
+            {
+              "key": "longitude",
+              "value": "{{localLongitude}}",
+              "description": "local coordinates"
+            },
+            {
+              "key": "distance",
+              "value": "{{distance}}",
+              "description": "distance that includes poi's"
+            },
+            {
+              "key": "maxresults",
+              "value": "{{maxResults}}",
+              "description": "number of poi's"
+            },
+            {
+              "key": "compact",
+              "value": "true",
+              "description": "Omits expanded reference objects"
+            },
+            {
+              "key": "verbose",
+              "value": "false",
+              "description": "Removes null-valued properties"
+            },
+            {
+              "key": "includecomments",
+              "value": "true",
+              "description": "Includes user comments and media"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "coutryCodesMap",
+      "value": ""
+    }
+  ]
+}

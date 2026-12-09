@@ -1,0 +1,33 @@
+verbose=false	Removes null-valued properties
+compact=true	Omits expanded reference objects
+camelcase=true	Changes property naming conventions
+includecomments=true	Includes user comments and media
+output=json	Specifies JSON response format
+
+
+USA New York:
+40.7128
+-74.0060
+
+China Beijing:
+39.9042
+116.4074
+
+South Africa, Cape Town
+-33.9258
+18.4232
+
+Ukraine, Kyiv
+
+
+
+Further ways to expand collection:
+1. Country code should be tested against expected values
+Coordinates should be selected within one of expected cities as per business logic
+For example, we need to have a list of coordinates for major cities and select one randomly
+Then we could test Country Code from the response against expected city
+Can probably be retrieved from 3rd party open sources within Postman Collection
+2. Parameters dependent schema validation
+Test parameters: "compact", "verbose", "includeComments"
+Schema should be tested against each case of parametrized requests. Each of these parameters affects response schema
+3. Negative tests for "distance" and "maxresults" url-parameters
