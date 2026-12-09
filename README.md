@@ -12,7 +12,7 @@ This Postman collection was created as part of a QA assignment to validate the O
    | Variable | Value |
    | --- | --- |
    | `baseUrl` | `https://api.openchargemap.io/v3` |
-   | `apiKey` | Your Open Charge Map API key |
+   | `apiKey` | Your Open Charge Map API key. It generates inside Open Charge Map code base with each build, has to be hardcoded|
 
 3. Run the entire collection using Postman's Collection Runner in the default request order, and review the test results.
 
