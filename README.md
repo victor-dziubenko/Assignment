@@ -29,6 +29,6 @@ For each returned POI, the collection validates the `AddressInfo` object, coordi
 
 ## Test data and scope
 
-The POI pre-request script defines the search coordinates (`-33.9258`, `18.4232`), distance (`30`), and maximum results (`100`). These values can be adjusted directly in the script.
+The POI pre-request script defines the search coordinates (`-33.9258`, `18.4232`), distance (`30`), and maximum results (`100`). These values can be adjusted directly in the script. More sophisticated test suite would include dynamic resolution of input parameters
 
 The suite uses a deterministic positive search scenario. Country ID matching is currently skipped pending a dataset of known city coordinates and expected country IDs. The reference-data mapping is prepared but not yet consumed by an active assertion. Full response schema validation, negative scenarios, and performance/load testing are outside the current scope; the response-time assertion is a basic threshold check.
